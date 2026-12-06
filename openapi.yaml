@@ -7,10 +7,13 @@ servers:
 paths:
   /health:
     get:
-      summary: Database health
+      summary: Service health
+      description: Reports whether the API can reach the database. Also served at /health and /api/v1/health.
       responses:
         '200':
           description: Database responded
+        '503':
+          description: A required check failed
   /departments:
     get:
       summary: Active departments

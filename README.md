@@ -66,7 +66,25 @@ npm test
 npm run typecheck
 ```
 
-Tests use the database `astraloom_test` on `127.0.0.1:5432`. Create it once with `createdb astraloom_test`.
+Tests use the database `astraloom_test` on `127.0.0.1:5432`. Create it once with `createdb astraloom_test`. CI sets `DATABASE_URL` to its own Postgres service, so that local default is only used on your machine.
+
+## CI/CD
+
+`.github/workflows/ci.yml` runs typecheck, tests, and the production build on every push and pull request. A push to `main` that passes deploys to the VPS.
+
+The deploy publishes the API on port 5000, so it is reachable at `http://179.197.86.236:5000`. It does not bind ports 80 or 443, and it does not change the Caddy sites already on that host. Postgres for this app stays inside Docker.
+
+Before the first deploy, add these repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+| --- | --- |
+| `DEPLOY_HOST` | `179.197.86.236` |
+| `DEPLOY_USER` | `deploy` |
+| `DEPLOY_SSH_KEY` | contents of `~/.ssh/bidbot_vps` |
+
+Also create a GitHub Environment named `production`. Then, on the server, copy `deploy/env.production.example` to `/home/deploy/astraloom-api/.env` and fill in the password and the two secrets. The deploy stops with that path if the file is missing.
+
+A release that does not answer `GET /api/health` is rolled back to the previous one. A migration that already ran is not reversed; restore a database backup for that case.
 
 ### Inspect the database
 

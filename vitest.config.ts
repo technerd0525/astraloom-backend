@@ -10,7 +10,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       PORT: '5000',
-      DATABASE_URL: 'postgresql://saulpellotvendrell@127.0.0.1:5432/astraloom_test',
+      DATABASE_URL: process.env.DATABASE_URL || 'postgresql://saulpellotvendrell@127.0.0.1:5432/astraloom_test',
       FRONTEND_URL: 'http://127.0.0.1:5173',
       PUBLIC_BASE_URL: 'http://127.0.0.1:5173',
       SESSION_SECRET: 'test-session-secret-must-be-at-least-32',

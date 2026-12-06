@@ -1,0 +1,75 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: test-${{ github.ref }}
+      cancel-in-progress: true
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: astraloom
+          POSTGRES_PASSWORD: astraloom
+          POSTGRES_DB: astraloom_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U astraloom -d astraloom_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://astraloom:astraloom@127.0.0.1:5432/astraloom_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    environment: production
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: SSH key
+        run: |
+          test -n "${{ secrets.DEPLOY_SSH_KEY }}" || (echo "Missing secret DEPLOY_SSH_KEY" && exit 1)
+          test -n "${{ secrets.DEPLOY_HOST }}" || (echo "Missing secret DEPLOY_HOST" && exit 1)
+          test -n "${{ secrets.DEPLOY_USER }}" || (echo "Missing secret DEPLOY_USER" && exit 1)
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          install -m 600 deploy/known_hosts ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null
+      - name: Upload the release
+        run: |
+          ssh "$TARGET" "mkdir -p /home/deploy/astraloom-api/releases"
+          rsync -az --delete \
+            --exclude .git \
+            --exclude node_modules \
+            --exclude dist \
+            --exclude storage \
+            --exclude .env \
+            --exclude '.env.*' \
+            ./ "$TARGET:/home/deploy/astraloom-api/releases/$GITHUB_SHA/"
+      - name: Build and switch
+        run: ssh "$TARGET" "bash /home/deploy/astraloom-api/releases/$GITHUB_SHA/scripts/deploy.sh $GITHUB_SHA"
