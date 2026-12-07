@@ -52,10 +52,10 @@ export const APPLICATION_STATUS_TO_DB: Record<string, ApplicationStatus> = {
 }
 
 export const WORK_AUTHORIZATION = [
-  'Citizen or permanent resident of my country',
-  'Authorized to work as a remote contractor',
-  'Valid work visa or permit',
-  'Need visa sponsorship',
+  'U.S. citizen',
+  'Lawful permanent resident',
+  'Authorized to work in the U.S. without sponsorship',
+  'Will require visa sponsorship',
   'Other (explain in contact info)',
 ] as const
 

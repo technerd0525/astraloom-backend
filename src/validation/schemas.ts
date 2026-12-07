@@ -25,7 +25,7 @@ const phone = (required: boolean) =>
         return
       }
       if (!/^\+?[0-9][0-9\s().-]*$/.test(value)) {
-        ctx.addIssue({ code: 'custom', message: 'Enter a phone number, like +63 900 000 0000.' })
+        ctx.addIssue({ code: 'custom', message: 'Enter a phone number, like +1 (555) 555-0100.' })
         return
       }
       const digits = value.replace(/\D/g, '').length

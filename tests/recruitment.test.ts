@@ -55,11 +55,11 @@ async function tokenFor(email: string) {
 function applyFields(extra: Record<string, string> = {}) {
   return {
     name: 'Ada Lovelace',
-    country: 'Philippines',
-    workAuthorization: 'Authorized to work as a remote contractor',
+    country: 'United States',
+    workAuthorization: 'U.S. citizen',
     email: 'ada@example.com',
-    phone: '+63 900 000 0000',
-    languages: 'English, Tagalog',
+    phone: '+1 (555) 555-0100',
+    languages: 'English, Spanish',
     consent: 'true',
     source: 'linkedin',
     ...extra,
