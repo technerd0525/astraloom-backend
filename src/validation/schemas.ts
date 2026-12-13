@@ -137,6 +137,7 @@ export const applicationPatchSchema = z
     status: z.string().refine((value) => value in APPLICATION_STATUS_TO_DB, 'Choose a valid status.'),
     notes: z.string().max(5000),
     emailConfirmationStatus: z.enum(['NOT_RECEIVED', 'RECEIVED', 'MANUALLY_VERIFIED']),
+    viewed: z.literal(true),
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0, 'Nothing to update.')

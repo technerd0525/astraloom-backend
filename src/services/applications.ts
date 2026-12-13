@@ -28,6 +28,7 @@ export function presentApplication(application: ApplicationRecord, history?: { f
   return {
     id: application.id,
     _id: application.id,
+    number: application.number,
     reference: application.reference,
     name: application.candidate.name,
     email: application.candidate.email,
@@ -42,6 +43,7 @@ export function presentApplication(application: ApplicationRecord, history?: { f
     status: APPLICATION_STATUS_TO_API[application.status],
     emailConfirmationStatus: application.emailConfirmationStatus,
     emailConfirmedAt: application.emailConfirmedAt?.toISOString() ?? null,
+    viewed: Boolean(application.viewedAt),
     jobTitle: application.job?.title || 'Open application',
     jobId: application.jobId,
     jobSlug: application.job?.slug ?? null,
@@ -329,6 +331,7 @@ export async function updateApplication(id: string, input: ApplicationPatch, act
   if (!existing) throw new HttpError(404, 'That application was not found.')
   const nextStatus = input.status ? APPLICATION_STATUS_TO_DB[input.status] : undefined
   const confirmation = input.emailConfirmationStatus
+  const markViewed = input.viewed === true && !existing.viewedAt
   const updated = await prisma.application.update({
     where: { id },
     data: {
@@ -340,6 +343,7 @@ export async function updateApplication(id: string, input: ApplicationPatch, act
             emailConfirmedAt: confirmation === 'NOT_RECEIVED' ? null : existing.emailConfirmedAt ?? new Date(),
           }
         : {}),
+      ...(markViewed ? { viewedAt: new Date() } : {}),
       ...(nextStatus && nextStatus !== existing.status
         ? { history: { create: { fromStatus: existing.status, toStatus: nextStatus, changedById: actorId } } }
         : {}),
@@ -358,6 +362,7 @@ export async function updateApplication(id: string, input: ApplicationPatch, act
       metadata: {
         status: nextStatus && nextStatus !== existing.status ? { from: existing.status, to: nextStatus } : undefined,
         emailConfirmationStatus: confirmation,
+        viewed: markViewed || undefined,
       },
     },
   })
