@@ -189,4 +189,5 @@ export const listQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).optional().default(20),
   from: z.string().datetime().optional(),
   to: z.string().datetime().optional(),
+  sort: z.enum(['asc', 'desc']).optional().default('asc'),
 })

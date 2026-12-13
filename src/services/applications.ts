@@ -272,6 +272,7 @@ export async function listApplications(query: {
   limit: number
   from?: string
   to?: string
+  sort?: 'asc' | 'desc'
 }) {
   const where: Prisma.ApplicationWhereInput = {
     ...(query.status && query.status in APPLICATION_STATUS_TO_DB ? { status: APPLICATION_STATUS_TO_DB[query.status] } : {}),
@@ -299,7 +300,7 @@ export async function listApplications(query: {
     prisma.application.findMany({
       where,
       include: applicationInclude,
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: query.sort === 'desc' ? 'desc' : 'asc' },
       skip: (query.page - 1) * query.limit,
       take: query.limit,
     }),
