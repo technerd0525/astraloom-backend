@@ -392,12 +392,17 @@ export async function resumeDownload(id: string) {
   }
 }
 
-export async function dashboardStats(range?: { from?: string; to?: string }) {
+export async function dashboardStats(range?: { from?: string; to?: string; job?: string }) {
   const createdAt =
     range?.from || range?.to
       ? { ...(range.from ? { gte: new Date(range.from) } : {}), ...(range.to ? { lte: new Date(range.to) } : {}) }
       : undefined
-  const where: Prisma.ApplicationWhereInput = createdAt ? { createdAt } : {}
+  const jobFilter: Prisma.ApplicationWhereInput =
+    range?.job === 'open' ? { jobId: null } : range?.job ? { jobId: range.job } : {}
+  const where: Prisma.ApplicationWhereInput = {
+    ...jobFilter,
+    ...(createdAt ? { createdAt } : {}),
+  }
   const startOfToday = new Date()
   startOfToday.setUTCHours(0, 0, 0, 0)
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
@@ -405,8 +410,8 @@ export async function dashboardStats(range?: { from?: string; to?: string }) {
   const [jobGroups, total, today, lastWeek, statusGroups, emailGroups, byJob, bySource] = await Promise.all([
     prisma.job.groupBy({ by: ['status'], _count: { _all: true } }),
     prisma.application.count({ where }),
-    prisma.application.count({ where: { createdAt: { gte: startOfToday } } }),
-    prisma.application.count({ where: { createdAt: { gte: weekAgo } } }),
+    prisma.application.count({ where: { ...jobFilter, createdAt: { gte: startOfToday } } }),
+    prisma.application.count({ where: { ...jobFilter, createdAt: { gte: weekAgo } } }),
     prisma.application.groupBy({ by: ['status'], where, _count: { _all: true } }),
     prisma.application.groupBy({ by: ['emailConfirmationStatus'], where, _count: { _all: true } }),
     prisma.application.groupBy({ by: ['jobId'], where, _count: { _all: true } }),

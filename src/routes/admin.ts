@@ -38,13 +38,20 @@ function assignable(actor: UserRole, role: UserRole) {
   throw new HttpError(403, 'You cannot assign that role.')
 }
 
+const statsQuerySchema = z.object({
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+  job: z
+    .string()
+    .trim()
+    .optional()
+    .refine((value) => !value || value === 'open' || z.string().uuid().safeParse(value).success, 'Choose a valid job.'),
+})
+
 adminRouter.get(
   '/stats',
   asyncHandler(async (req, res) => {
-    const query = parseOrThrow(
-      z.object({ from: z.string().datetime().optional(), to: z.string().datetime().optional() }),
-      req.query,
-    )
+    const query = parseOrThrow(statsQuerySchema, req.query)
     sendData(res, await dashboardStats(query))
   }),
 )
@@ -52,10 +59,7 @@ adminRouter.get(
 adminRouter.get(
   '/dashboard',
   asyncHandler(async (req, res) => {
-    const query = parseOrThrow(
-      z.object({ from: z.string().datetime().optional(), to: z.string().datetime().optional() }),
-      req.query,
-    )
+    const query = parseOrThrow(statsQuerySchema, req.query)
     sendData(res, await dashboardStats(query))
   }),
 )
