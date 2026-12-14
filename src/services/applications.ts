@@ -85,6 +85,7 @@ async function receiptFor(application: ApplicationRecord) {
   const jobTitle = application.job?.title || 'Open application'
   return {
     id: application.id,
+    number: application.number,
     reference: application.reference,
     candidateName: application.candidate.name,
     jobTitle,

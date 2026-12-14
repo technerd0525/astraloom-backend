@@ -8,9 +8,9 @@ export function confirmationMessage(input: {
   const body = [
     'Hi AstraLoom Recruitment Team,',
     '',
-    `I have successfully submitted my application for the ${input.jobTitle} position.`,
+    `I am confirming my application for the ${input.jobTitle} position.`,
     '',
-    `Application Reference: ${input.reference}`,
+    `Application UID: ${input.reference}`,
     '',
     'I look forward to hearing from you regarding the next steps.',
     '',
